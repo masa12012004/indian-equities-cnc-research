@@ -1,0 +1,42 @@
+# General system settings. Secrets live in .env, NOT here.
+# Loaded by src/orchestration/config.py.
+
+project:
+  name: "Indian Equity Swing System"
+  capital_inr: 100000
+  holding_period_days: 21        # ~1 month
+  book_size: {min: 8, max: 12}   # number of names held
+
+paths:
+  data: "data"
+  universe: "data/universe"
+  raw: "data/raw"
+  news: "data/news"
+  features: "data/features"
+  models: "data/models"
+  reports: "data/reports"
+
+compute:
+  max_threads: 4                 # spec: train on 4 CPU threads
+  peak_ram_gb: 5.0               # hard budget; assume a browser is open
+  weekend_train_budget_hours: 12
+  weekday_inference_minutes: 10
+
+data:
+  history_years: 10              # daily OHLCV lookback for the panel
+  primary_benchmark: "NIFTY 500"
+  benchmarks: ["NIFTY 50", "NIFTY 500", "NIFTY Midcap 150"]
+  extra_series: ["INDIAVIX"]
+  store: "duckdb"                # target; Step 0 has no store yet
+
+iifl:
+  # Verified working auth is the Open API browser-SSO flow (app key/secret +
+  # redirect), NOT username/password/TOTP. Creds come from .env:
+  #   IIFL_APP_KEY, IIFL_APP_SECRET, IIFL_REDIRECT_URL
+  base_url: "https://api.iiflcapital.com/v1"
+  requests_per_sec: 2
+  intraday_intervals: ["1m", "15m", "1h", "1d"]
+
+logging:
+  level: "INFO"
+  file: "data/reports/logs/system.log"

@@ -1,0 +1,66 @@
+# screener.in raw queries per sleeve, loaded by screener_scraper.py.
+#
+# ⚠ VALIDATE EVERY RATIO NAME in screener.in's own search box (its autocomplete)
+#   BEFORE trusting these. Ratio names are exact strings and change between
+#   releases. A wrong name makes the query return nothing — the scraper reports
+#   that and tells you which screen to check.
+#
+# IMPORTANT — screener.in expresses FUNDAMENTALS, not technicals/risk. Each
+# screen below carries only the part screener can express. The `deferred`
+# filters must be applied as a code-side overlay on IIFL OHLCV (Phase 1/2),
+# exactly as the spec intends for the reconstructable sleeves (S1, S4). Treat
+# these CSVs as a *universe mask*, not the final screen.
+
+screens:
+
+  # Core Momentum. screener supports returns + DMA relationships.
+  # deferred -> OHLCV overlay: 1M return in [-5, +25], RSI(14) 50-78.
+  S1: >
+    Market Capitalization > 2000 AND
+    Return over 1year > 25 AND
+    Return over 6months > 15 AND
+    Current price > DMA 200 AND
+    DMA 50 > DMA 200
+
+  # Quality Pullback. Fundamentals screener handles well; the pullback timing
+  # (1M return <= 0, RSI 28-50) and net-profit-margin are deferred.
+  # deferred -> OHLCV overlay: 1M return <= 0, RSI(14) 28-50, Net profit margin >= 8.
+  S2: >
+    Market Capitalization > 5000 AND
+    Return on capital employed > 15 AND
+    Return on equity > 15 AND
+    Debt to equity < 0.5 AND
+    Interest Coverage Ratio > 5 AND
+    Pledged percentage = 0 AND
+    Current price > DMA 200
+
+  # Earnings Momentum / Post-Earnings Drift (unchanged, validated to return rows).
+  S3: >
+    Market Capitalization > 1000 AND
+    YOY Quarterly profit growth > 15 AND
+    YOY Quarterly profit growth < 300 AND
+    YOY Quarterly sales growth > 10 AND
+    Debt to equity < 1.5
+
+  # Low-Volatility Ballast. screener has NO beta and NO volatility fields, so the
+  # defining risk filters are ALL deferred to OHLCV. This query only pre-filters
+  # the fundamental/quality part of the universe.
+  # deferred -> OHLCV overlay (mandatory): Beta(1Y) <= 0.9, Volatility(1Y) bottom
+  #   30% of universe, Close > 200DMA (kept here), 5Y revenue CAGR >= 8.
+  S4: >
+    Market Capitalization > 10000 AND
+    Return on equity > 12 AND
+    Debt to equity < 0.3 AND
+    Dividend Yield > 1 AND
+    Return over 1year > 0 AND
+    Current price > DMA 200
+
+  # Value / Turnaround (unchanged, validated to return rows).
+  S5: >
+    Market Capitalization > 1000 AND
+    Price to Earning > 0 AND
+    Price to Earning < 25 AND
+    Price to book value < 3 AND
+    Debt to equity < 1 AND
+    Promoter holding > 40 AND
+    Pledged percentage < 5

@@ -1,0 +1,117 @@
+# The five alpha sleeves (spec Part 1). Filters are the Tickertape screen
+# definitions; capital_budget_pct must sum to 100. point_in_time_safe flags
+# whether the sleeve is honestly backtestable from OHLCV alone (True) or must
+# be treated as a slowly-varying universe mask and labelled "universe-biased
+# — upper bound" (False). See spec 0.2.
+
+global_filters:
+  market_cap_cr_min: 1000
+  close_price_inr: {min: 50, max: 5000}
+  avg_daily_traded_value_cr_min: 5      # or volume >= 200000
+  volume_min: 200000
+  promoter_pledge_pct_max: 10
+  exclude_series: ["ASM", "GSM", "T2T", "BE"]
+  exclude_recent_ipo_months: 12
+
+screens:
+  S1_momentum:
+    name: "Core Momentum (Trend Continuation)"
+    capital_budget_pct: 30
+    point_in_time_safe: true
+    csv_prefix: "S1_momentum"
+    expected_names: {min: 40, max: 90}
+    filters:
+      market_cap_cr_min: 2000
+      return_1y_pct_min: 25
+      return_6m_pct_min: 15
+      return_1m_pct: {min: -5, max: 25}
+      close_gt_sma200: true
+      sma50_gt_sma200: true
+      rsi14: {min: 50, max: 78}
+    sort_by: {field: "return_6m_pct", order: "desc"}
+
+  S2_quality_pullback:
+    name: "Quality Pullback (Mean Reversion in Uptrend)"
+    capital_budget_pct: 25
+    point_in_time_safe: false        # fundamentals -> universe-mask only
+    csv_prefix: "S2_quality_pullback"
+    expected_names: {min: 25, max: 60}
+    filters:
+      market_cap_cr_min: 5000
+      roce_pct_min: 15
+      roe_pct_min: 15
+      debt_to_equity_max: 0.5
+      interest_coverage_min: 5
+      net_profit_margin_pct_min: 8
+      close_gt_sma200: true
+      return_1m_pct_max: 0
+      rsi14: {min: 28, max: 50}
+      promoter_pledge_pct_max: 0
+    sort_by: {field: "roce_pct", order: "desc"}
+
+  S3_earnings_drift:
+    name: "Earnings Momentum / Post-Earnings Drift"
+    capital_budget_pct: 20
+    point_in_time_safe: false
+    csv_prefix: "S3_earnings_drift"
+    expected_names: {min: 30, max: 70}
+    filters:
+      market_cap_cr_min: 1000
+      net_income_growth_yoy_pct: {min: 20, max: 300}
+      net_income_growth_qoq_pct_min: 10
+      revenue_growth_yoy_pct_min: 12
+      opm_expansion_vs_prior_year: true
+      close_gt_sma50: true
+      return_1m_pct_min: 0
+    sort_by: {field: "net_income_growth_yoy_pct", order: "desc"}
+
+  S4_low_vol:
+    name: "Low-Volatility Defensive Ballast"
+    capital_budget_pct: 15
+    point_in_time_safe: true         # vol/beta reconstructable from OHLCV
+    csv_prefix: "S4_low_vol"
+    expected_names: {min: 20, max: 50}
+    filters:
+      market_cap_cr_min: 10000
+      beta_1y_max: 0.9
+      volatility_1y_bottom_pct: 30
+      roe_pct_min: 12
+      debt_to_equity_max: 0.3
+      dividend_yield_pct_min: 1.0
+      return_1y_pct_min: 0
+      close_gt_sma200: true
+      revenue_cagr_5y_pct_min: 8
+    sort_by: {field: "volatility_1y", order: "asc"}
+
+  S5_value_turnaround:
+    name: "Value / Turnaround with Catalyst"
+    capital_budget_pct: 10
+    point_in_time_safe: false
+    csv_prefix: "S5_value_turnaround"
+    expected_names: {min: 15, max: 40}
+    max_positions: 2                 # hard cap
+    max_capital_pct: 12              # hard cap
+    filters:
+      market_cap_cr_min: 1000
+      ev_ebitda_max: 12
+      pb_ratio_max: 2.5
+      pe_ratio: {min: 0, max: 22}
+      net_income_growth_yoy_pct_min: 40
+      debt_to_equity_max: 1.0
+      promoter_holding_pct_min: 45
+      promoter_holding_change_qoq_pct_min: 0
+      promoter_pledge_pct_max: 5
+      return_3m_pct_min: 0
+      close_gt_sma100: true
+    sort_by: {field: "ev_ebitda", order: "asc"}
+
+# Multi-sleeve membership is itself a feature (build n_screens_hit). A name in
+# several screens is kept once, tagged with all memberships (spec Part 1).
+csv_normalised_columns:
+  - nse_symbol
+  - company_name
+  - sector
+  - industry
+  - market_cap_cr
+  - screen_id
+  - as_of_date

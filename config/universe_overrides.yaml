@@ -1,0 +1,25 @@
+# Manual universe adjustments and Tickertape field-name substitutions.
+# Tickertape field names vary by release; when the ingester (Phase 1) cannot
+# find an expected column it records the substitution it used here so the code
+# knows what it got (spec Part 1 note).
+
+# Symbols to force-include regardless of screens (e.g. under study).
+force_include: []
+
+# Symbols to force-exclude regardless of screens (blacklist).
+force_exclude: []
+
+# Map: canonical_field -> [possible Tickertape column names], first match wins.
+# Populated during Phase 1 ingestion as real export headers are observed.
+field_aliases:
+  market_cap_cr: ["Market Cap", "Market Cap (Cr)", "MarketCap"]
+  roce_pct: ["ROCE", "Return on Capital Employed"]
+  roe_pct: ["ROE", "Return on Equity"]
+  debt_to_equity: ["Debt to Equity", "D/E"]
+  rsi14: ["RSI", "RSI (14)"]
+
+# Survivorship handling: historical constituent lists to reconstruct the
+# point-in-time universe (spec 0.2). Paths filled in during Phase 1.
+constituent_history:
+  nifty_500: null
+  nifty_total_market: null

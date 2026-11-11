@@ -1,0 +1,31 @@
+# Exact cost model — every backtest number must be net of these (spec 0.1, Ph6).
+# Indian equity DELIVERY (CNC). Rates as of 2026; verify against your contract
+# notes and update. All percentages are fractions of turnover unless noted.
+
+brokerage:
+  delivery_pct: 0.0                  # Zerodha equity delivery = free
+
+statutory:
+  stt_buy_pct: 0.001                 # 0.1% on buy (delivery)
+  stt_sell_pct: 0.001                # 0.1% on sell (delivery)
+  stamp_duty_buy_pct: 0.00015        # 0.015% on buy only
+  exchange_txn_charge_pct: 0.0000297 # NSE ~0.00297% (verify per segment)
+  sebi_turnover_fee_pct: 0.000001    # ₹10 per crore
+  gst_pct: 0.18                      # on (brokerage + txn charge + sebi fee)
+
+depository:
+  dp_charge_per_scrip_per_sell_inr: 15.34   # incl. GST, charged once per scrip per sell day
+
+slippage:
+  model: "amihud"                    # f(Amihud illiquidity, order value, volatility)
+  min_bps: 10                        # floor, spec Ph6
+  volume_cap_pct_adv: 1.0            # do not assume fills beyond 1% of ADV
+
+sizing_floor:
+  min_position_value_inr: 4000       # reject rounded positions below this (cost drag)
+
+# Estimated round-trip drag for sanity (spec 0.1): ~0.25-0.35% on 8-10k
+# positions; ~2%/yr at 50% monthly turnover. The backtester computes the real
+# number per trade from the itemised figures above — this is only a guardrail.
+expected_round_trip_pct: {low: 0.0025, high: 0.0035}
+max_cost_drag_pct_per_year: 0.035    # Phase 6 gate: must be below this

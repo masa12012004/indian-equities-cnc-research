@@ -1,0 +1,42 @@
+# Secrets, sessions and authenticated browser exports
+.env
+.env.*
+!.env.example
+*session*.json
+*token*.json
+*credentials*.json
+*.pem
+*.key
+*.har
+*.curl
+cookies*
+# All locally generated state and market data
+/data/
+iifl_contracts_*.json
+*.duckdb*
+*.db
+*.sqlite*
+*.log
+*.jsonl
+*.csv
+*.parquet
+*.xlsx
+*.pkl
+*.pickle
+*.joblib
+*.pt
+*.pth
+# Environments and generated automation
+.experiment_deps/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+/scheduled/
+_to_delete/
+# Personal deliverables
+*.pdf
+*.docx
+*.pptx
